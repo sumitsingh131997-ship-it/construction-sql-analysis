@@ -1,0 +1,273 @@
+-- 1. Total labour cost by project
+SELECT 
+    p.project_name,
+    SUM(l.cost) AS total_labour_cost
+FROM projects p
+JOIN labour_costs l
+    ON p.project_id = l.project_id
+GROUP BY p.project_name
+ORDER BY total_labour_cost DESC;
+-- 2. Total material cost by project
+SELECT 
+    p.project_name,
+    SUM(m.cost) AS total_material_cost
+FROM projects p
+JOIN material_costs m
+    ON p.project_id = m.project_id
+GROUP BY p.project_name
+ORDER BY total_material_cost DESC;
+-- 3. Total actual cost (labour + material) by project
+SELECT 
+    p.project_name,
+    p.budget,
+    COALESCE(l.total_labour, 0) AS total_labour,
+    COALESCE(m.total_material, 0) AS total_material,
+    COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY actual_cost DESC;
+-- 3. Total actual cost (labour + material) by project
+SELECT 
+    p.project_name,
+    p.budget,
+    COALESCE(l.total_labour, 0) AS total_labour,
+    COALESCE(m.total_material, 0) AS total_material,
+    COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY actual_cost DESC;
+-- 3. Total actual cost (labour + material) by project
+SELECT 
+    p.project_name,
+    p.budget,
+    COALESCE(l.total_labour, 0) AS total_labour,
+    COALESCE(m.total_material, 0) AS total_material,
+    COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY actual_cost DESC;
+-- 3. Total actual cost (labour + material) by project
+SELECT 
+    p.project_name,
+    p.budget,
+    COALESCE(l.total_labour, 0) AS total_labour,
+    COALESCE(m.total_material, 0) AS total_material,
+    COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY actual_cost DESC;
+-- 3. Total actual cost (labour + material) by project
+SELECT 
+    p.project_name,
+    p.budget,
+    COALESCE(l.total_labour, 0) AS total_labour,
+    COALESCE(m.total_material, 0) AS total_material,
+    COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY actual_cost DESC;
+-- 4. Projects with cost overrun status
+SELECT 
+    p.project_name,
+    p.budget,
+    COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost,
+    (COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0)) - p.budget AS variance
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY variance DESC;
+-- 5. Monthly labour spending
+SELECT 
+    DATE_FORMAT(cost_date, '%Y-%m') AS month,
+    SUM(cost) AS monthly_labour_spend
+FROM labour_costs
+GROUP BY DATE_FORMAT(cost_date, '%Y-%m')
+ORDER BY month;
+SELECT 
+    DATE_FORMAT(cost_date, '%Y-%m') AS month,
+    SUM(cost) AS monthly_material_spend
+FROM material_costs
+GROUP BY DATE_FORMAT(cost_date, '%Y-%m')
+ORDER BY month;
+-- 7. Combined monthly spending
+SELECT 
+    month,
+    SUM(amount) AS total_monthly_spending
+FROM (
+    SELECT DATE_FORMAT(cost_date, '%Y-%m') AS month, cost AS amount
+    FROM labour_costs
+    UNION ALL
+    SELECT DATE_FORMAT(cost_date, '%Y-%m') AS month, cost AS amount
+    FROM material_costs
+) combined
+GROUP BY month
+ORDER BY month;
+-- Labour to material ratio by project
+SELECT 
+    p.project_name,
+    COALESCE(l.total_labour, 0) AS total_labour,
+    COALESCE(m.total_material, 0) AS total_material,
+    ROUND(COALESCE(l.total_labour, 0) / NULLIF(COALESCE(m.total_material, 0), 0), 2) AS labour_material_ratio
+FROM projects p
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_labour
+    FROM labour_costs
+    GROUP BY project_id
+) l ON p.project_id = l.project_id
+LEFT JOIN (
+    SELECT project_id, SUM(cost) AS total_material
+    FROM material_costs
+    GROUP BY project_id
+) m ON p.project_id = m.project_id
+ORDER BY labour_material_ratio DESC;
+-- 9. Highest spending month
+SELECT 
+    month,
+    total_monthly_spending
+FROM (
+    SELECT 
+        month,
+        SUM(amount) AS total_monthly_spending
+    FROM (
+        SELECT DATE_FORMAT(cost_date, '%Y-%m') AS month, cost AS amount
+        FROM labour_costs
+        UNION ALL
+        SELECT DATE_FORMAT(cost_date, '%Y-%m') AS month, cost AS amount
+        FROM material_costs
+    ) combined
+    GROUP BY month
+) t
+ORDER BY total_monthly_spending DESC
+LIMIT 1;
+
+-- 10. Latest progress update for each project
+SELECT 
+    p.project_name,
+    pr.update_date,
+    pr.progress_percent
+FROM projects p
+JOIN project_progress pr
+    ON p.project_id = pr.project_id
+WHERE (pr.project_id, pr.update_date) IN (
+    SELECT project_id, MAX(update_date)
+    FROM project_progress
+    GROUP BY project_id
+)
+ORDER BY pr.progress_percent DESC;
+
+-- 11. Cost spent per percent progress
+WITH total_cost AS (
+    SELECT 
+        p.project_id,
+        p.project_name,
+        COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+    FROM projects p
+    LEFT JOIN (
+        SELECT project_id, SUM(cost) AS total_labour
+        FROM labour_costs
+        GROUP BY project_id
+    ) l ON p.project_id = l.project_id
+    LEFT JOIN (
+        SELECT project_id, SUM(cost) AS total_material
+        FROM material_costs
+        GROUP BY project_id
+    ) m ON p.project_id = m.project_id
+),
+latest_progress AS (
+    SELECT project_id, progress_percent
+    FROM project_progress
+    WHERE (project_id, update_date) IN (
+        SELECT project_id, MAX(update_date)
+        FROM project_progress
+        GROUP BY project_id
+    )
+)
+SELECT 
+    t.project_name,
+    t.actual_cost,
+    lp.progress_percent,
+    ROUND(t.actual_cost / NULLIF(lp.progress_percent, 0), 2) AS cost_per_percent_progress
+FROM total_cost t
+JOIN latest_progress lp
+    ON t.project_id = lp.project_id
+ORDER BY cost_per_percent_progress DESC;
+
+-- 12. Rank projects by actual cost using window function
+WITH total_project_cost AS (
+    SELECT 
+        p.project_name,
+        COALESCE(l.total_labour, 0) + COALESCE(m.total_material, 0) AS actual_cost
+    FROM projects p
+    LEFT JOIN (
+        SELECT project_id, SUM(cost) AS total_labour
+        FROM labour_costs
+        GROUP BY project_id
+    ) l ON p.project_id = l.project_id
+    LEFT JOIN (
+        SELECT project_id, SUM(cost) AS total_material
+        FROM material_costs
+        GROUP BY project_id
+    ) m ON p.project_id = m.project_id
+)
+SELECT 
+    project_name,
+    actual_cost,
+    RANK() OVER (ORDER BY actual_cost DESC) AS cost_rank
+FROM total_project_cost;
+
+
+
+
